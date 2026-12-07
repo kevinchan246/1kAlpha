@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Does High Inflation Break Stock-Bond Diversification? A 152-Year Test · 1KAlpha</title>
+<meta name="description" content="Advisor commentary since 2022 argues that stock-bond diversification breaks down specifically when inflation is high. 152 years of Shiller data back it up — but not in a straight line, and the extremes don't behave the way the simple version of the claim predicts.">
+<link rel="canonical" href="https://1kalpha.com/blog/stock-bond-correlation-inflation-backtest.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Does High Inflation Break Stock-Bond Diversification? A 152-Year Test">
+<meta property="og:description" content="Vanguard, Morningstar and others say 60/40 diversification breaks down when inflation runs hot. 152 years of Shiller data say the effect is real, large, and not where a straight-line story would put it.">
+<meta property="og:url" content="https://1kalpha.com/blog/stock-bond-correlation-inflation-backtest.html">
+<meta property="og:image" content="https://1kalpha.com/blog/images/corr-chart-1.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@OnekAlpha">
+<meta name="twitter:title" content="Does High Inflation Break Stock-Bond Diversification? A 152-Year Test">
+<meta name="twitter:description" content="Vanguard, Morningstar and others say 60/40 diversification breaks down when inflation runs hot. 152 years of Shiller data say the effect is real, large, and not where a straight-line story would put it.">
+<meta name="twitter:image" content="https://1kalpha.com/blog/images/corr-chart-1.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e0f; --bg-panel:#10171a; --bg-panel-2:#141d20;
+    --border:#213032; --border-soft:#1a2528;
+    --text:#e7edee; --text-dim:#8ba0a2; --text-faint:#4e6567;
+    --amber:#ffb400; --amber-dim:#8a640e; --teal:#5eead4; --green:#34d399; --red:#f87171;
+    --mono:'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
+    --sans:'IBM Plex Sans', -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{background:var(--bg);}
+  body{
+    background:
+      radial-gradient(ellipse 1200px 600px at 15% -10%, rgba(255,180,0,0.06), transparent 60%),
+      radial-gradient(ellipse 1000px 800px at 100% 0%, rgba(94,234,212,0.05), transparent 55%),
+      var(--bg);
+    color:var(--text); font-family:var(--sans); line-height:1.6; padding-bottom:60px; min-height:100vh;
+  }
+  .wrap{max-width:800px; margin:0 auto; padding:0 24px;}
+  header.blog-head{
+    border-bottom:1px solid var(--border); padding:22px 0 20px; margin-bottom:40px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+  }
+  .brand-link{font-family:var(--mono); font-weight:700; font-size:17px; color:var(--text); text-decoration:none; letter-spacing:-0.01em;}
+  .brand-link span{color:var(--amber);}
+  .blog-nav a{font-family:var(--mono); font-size:12px; color:var(--text-dim); text-decoration:none; margin-left:18px; display:inline-flex; align-items:center; gap:5px;}
+  .blog-nav .x-icon{width:11px; height:11px; fill:currentColor;}
+  .blog-nav a:hover{color:var(--amber);}
+
+  .post-meta{font-family:var(--mono); font-size:12px; color:var(--text-faint); margin-bottom:14px; display:flex; gap:14px; flex-wrap:wrap; letter-spacing:.03em;}
+  article h1{font-size:clamp(26px,4.2vw,36px); color:var(--text); margin-bottom:20px; line-height:1.25;}
+  article h2{font-size:21px; color:var(--text); margin:40px 0 14px;}
+  article h2::before{content:''; display:inline-block; width:3px; height:14px; background:var(--amber); margin-right:10px; vertical-align:middle;}
+  article h3{font-size:16px; color:var(--text); margin:26px 0 10px;}
+  article p{font-size:15.5px; color:var(--text-dim); margin-bottom:16px;}
+  article ul, article ol{margin:0 0 16px 22px; color:var(--text-dim); font-size:15.5px;}
+  article li{margin-bottom:6px;}
+  article strong{color:var(--text);}
+  article a{color:var(--teal);}
+  article code{font-family:var(--mono); font-size:13px; background:var(--bg-panel-2); padding:1px 6px; border-radius:3px; color:var(--amber);}
+  article img{max-width:100%; display:block; margin:28px auto 6px; border:1px solid var(--border); border-radius:2px;}
+  figcaption{font-size:12px; color:var(--text-faint); text-align:center; margin-bottom:28px;}
+
+  .table-wrap{overflow-x:auto; margin:20px 0 28px;}
+  table{width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12.5px; min-width:560px;}
+  th{text-align:right; font-size:10px; letter-spacing:.05em; text-transform:uppercase; color:var(--text-faint); padding:8px 10px; border-bottom:1px solid var(--border); white-space:nowrap;}
+  th:first-child, td:first-child{text-align:left;}
+  td{text-align:right; padding:9px 10px; border-bottom:1px solid var(--border-soft); color:var(--text-dim); white-space:nowrap;}
+  td:first-child{color:var(--text); font-weight:600;}
+  tr.highlight td{color:var(--amber);}
+
+  .callout{background:var(--bg-panel); border-left:3px solid var(--amber); padding:16px 20px; margin:26px 0; font-size:14.5px; color:var(--text-dim); line-height:1.7;}
+  .callout b{color:var(--amber);}
+  .callout.warn{border-left-color:var(--red);}
+  .callout.warn b{color:var(--red);}
+
+  footer{margin-top:64px; padding-top:22px; border-top:1px solid var(--border);}
+  footer p{font-size:12px; color:var(--text-faint); line-height:1.8; max-width:800px; margin-bottom:10px;}
+  footer a{color:var(--text-dim);}
+
+  @media (max-width:640px){
+    header.blog-head{flex-direction:column; align-items:flex-start;}
+    .blog-nav a{margin-left:0; margin-right:16px;}
+  }
+</style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="2dcbaf06-d535-480a-a4a3-f571b7b1a79c"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="blog-head">
+    <a class="brand-link" href="../">1K<span>Alpha</span></a>
+    <nav class="blog-nav">
+      <a href="./">Blog</a>
+      <a href="https://x.com/OnekAlpha" target="_blank" rel="noopener"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow</a>
+    </nav>
+  </header>
+
+  <article>
+    <div class="post-meta">
+      <span>2026-12-07</span>
+      <span>·</span>
+      <span>11 min read</span>
+      <span>·</span>
+      <span>backtest</span>
+    </div>
+    <h1>Does High Inflation Break Stock-Bond Diversification? A 152-Year Test</h1>
+
+    <p>The 60/40 portfolio's whole pitch is that stocks and bonds don't move together, so one cushions the other. That broke badly in 2022: both fell together, and 60/40 had one of its worst years on record. Since then, a specific explanation for <em>why</em> has circulated widely in advisor and investing-research commentary &mdash; not as a single viral tweet, but as a recurring argument from firms like Vanguard, Morningstar, and Voya: stock-bond diversification doesn't fail randomly, it fails <strong>specifically when inflation is high</strong>, because higher inflation hits bond prices directly (nominal yields rise) and squeezes real equity earnings growth at the same time, pushing both assets down together.</p>
+
+    <p>That's a specific, checkable claim about <em>conditional</em> correlation, not just a description of one bad year. So I tested it the same way as everything else on this blog: not on the three years everyone already has an opinion about, but on the full sweep of data available.</p>
+
+    <p>Short version: <strong>the claim holds up, and the effect is large</strong> &mdash; stock-bond correlation across 152 years sits near zero in low-inflation stretches and jumps to roughly +0.28 to +0.30 once trailing inflation crosses about 4%. But it's not a straight line, and the most extreme inflation readings in the sample (&ge;10%) actually show a <em>weaker</em> correlation than the 4&ndash;10% range &mdash; which turns out to have a specific, checkable historical reason, not just noise.</p>
+
+    <h2>Methodology</h2>
+    <p>I used Robert Shiller's monthly S&amp;P 500 dataset (price, dividends, CPI, long-term interest rate), 1871 through the most recent fully-populated month, September 2026 &mdash; the same source used in earlier posts on this blog. From it I built two monthly return series:</p>
+    <ul>
+      <li><strong>Stock total return</strong> &mdash; nominal, <code>(price + trailing-dividend/12) / prior price &minus; 1</code>, the standard convention for this dataset.</li>
+      <li><strong>Bond total return</strong> &mdash; there is no ready-made long-bond total-return series back to 1871, so I built a synthetic one from the yield series itself: at the start of each month, treat a freshly-issued 10-year par bond (coupon = prior month's yield) as repriced one month later at the new yield, with the price change plus one month of accrued coupon giving that month's return. This is the same yield-to-return reconstruction method long-run bond-return studies commonly use when no real bond index exists for the period.</li>
+    </ul>
+    <p>Then, for every month with 36 months of history behind it, I computed two rolling 36-month statistics: the <strong>Pearson correlation</strong> between the stock and bond monthly returns, and the <strong>trailing 3-year average year-over-year CPI inflation rate</strong>. That gives 1,822 overlapping windows running from December 1874 to September 2026, each pairing "how correlated were stocks and bonds over this stretch" with "how much inflation was running during it."</p>
+
+    <div class="callout warn">
+      <b>Important limitations:</b> This bond series is a <em>reconstruction</em>, not a traded index &mdash; it has no transaction costs, assumes a bond market structure (a liquid, continuously-reissued 10-year par bond) that didn't really exist for most of this period, and ignores the month's maturity roll-down. Shiller's underlying long-rate series itself is spliced &mdash; the official 10-year Treasury constant-maturity series (GS10) only starts in 1953; everything before that is an earlier long-term bond yield compilation stitched onto it, not one continuous security. And the 1,822 rolling windows overlap heavily &mdash; each one shares 35 of its 36 months with its neighbor &mdash; so this is nowhere near 1,822 independent observations; read the numbers below as a strong historical pattern, not a tight statistical estimate. I reran the whole analysis with bond durations from 5 to 20 years and window lengths from 24 to 60 months: the direction and rough size of the effect didn't change, which is some reassurance it isn't an artifact of one modeling choice, but it doesn't erase the limitations above.
+    </div>
+
+    <h2>The headline numbers</h2>
+    <p>Across the full sample, the <strong>unconditional</strong> correlation between monthly stock and bond returns is +0.04 &mdash; essentially zero, which is the textbook case for why 60/40 is supposed to work. But split those same 1,822 windows by how much inflation was running at the time, and the picture changes sharply:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Trailing 3yr avg. CPI</th><th>Months</th><th>Mean correlation</th><th>Median correlation</th><th>% months corr &gt; 0</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>&lt;2%</td><td>776</td><td>&minus;0.05</td><td>&minus;0.03</td><td>42.9%</td></tr>
+          <tr><td>2&ndash;4%</td><td>581</td><td>+0.02</td><td>+0.05</td><td>53.9%</td></tr>
+          <tr class="highlight"><td>4&ndash;6%</td><td>216</td><td>+0.30</td><td>+0.33</td><td>92.6%</td></tr>
+          <tr class="highlight"><td>6&ndash;10%</td><td>169</td><td>+0.28</td><td>+0.29</td><td>97.0%</td></tr>
+          <tr><td>&ge;10%</td><td>80</td><td>+0.10</td><td>+0.11</td><td>83.8%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:12px; color:var(--text-faint); margin-top:-16px;">Mean/median are of the rolling 36-month Pearson correlation in windows whose trailing-36mo average CPI inflation falls in that bucket. 1875&ndash;2026, n=1,822 overlapping windows.</p>
+
+    <p>Below 4% trailing inflation, correlation is close to zero or even slightly negative &mdash; the diversification 60/40 is sold on. Cross roughly 4%, and correlation jumps to +0.28 to +0.30, with 93&ndash;97% of those windows showing a positive correlation at all. That's not a subtle shift. Splitting the whole sample at a 4% threshold, the high-inflation group averages +0.26 correlation against &minus;0.02 for the low-inflation group &mdash; a 0.28 gap that's consistent whether the threshold is set at 4%, 5%, or tested with a 24-, 36-, or 60-month rolling window.</p>
+
+    <img src="images/corr-chart-1.png" alt="Bar chart showing mean rolling 36-month stock-bond correlation by trailing-3-year average inflation bucket, rising from -0.05 below 2% inflation to +0.30 at 4-6% inflation, then falling to +0.10 above 10%">
+    <figcaption>1,822 overlapping 36-month windows, 1875&ndash;2026. Correlation sits near the full-sample average (+0.04) below 4% trailing inflation, then jumps well above it once inflation crosses that line.</figcaption>
+
+    <h2>The twist: it doesn't keep climbing</h2>
+    <p>If the mechanism were simply "more inflation &rarr; more correlation," the &ge;10% bucket should show the <em>highest</em> correlation in the table. It shows one of the lowest &mdash; +0.10, below both the 4&ndash;6% and 6&ndash;10% buckets, though still well above the near-zero baseline. A linear regression of rolling correlation on rolling inflation across the whole sample comes out positive (slope +1.54, intercept +0.02) but with a weak r of 0.23 (R&sup2;&asymp;0.05) &mdash; confirming that a straight line is a poor fit for what's actually a threshold-and-plateau pattern, not a steady climb.</p>
+
+    <p>The &ge;10% bucket is also the smallest (80 months, versus 169&ndash;776 in the others), and nearly all of it comes from two specific stretches: the WWI/post-WWI inflation of 1917&ndash;1922, and WWII-era inflation of 1942&ndash;1950. Both were periods of unusually heavy government-debt financing with active official intervention in the bond market &mdash; the WWI-era Treasury ran a War Finance Corporation that bought Liberty Bonds to support their price, and the WWII era went further, with the Federal Reserve formally <strong>pegging Treasury yields</strong> at a fixed low level from 1942 until the Treasury-Fed Accord of 1951. A bond market where yields are being held down by policy, not left to float, mechanically dampens how much bond prices actually move in response to inflation, which would mute exactly the correlation effect this test is looking for &mdash; and that effect is strongest for the formally-pegged WWII stretch specifically. That's a real, checkable reason the extreme-inflation bucket looks different, not a reason to wave the result away &mdash; but it means "double-digit inflation" and "a free-floating bond market" rarely coincided in this sample, so the &ge;10% bucket says less about today's market than the 4&ndash;10% buckets do.</p>
+
+    <h2>Nine episodes, not one</h2>
+    <p>Rather than just bucketing by inflation level, I also isolated every distinct stretch where trailing 3-year inflation ran at 5% or higher. There have been nine since 1871:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Episode</th><th>Months</th><th>Mean correlation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1882&ndash;1883</td><td>14</td><td>+0.28</td></tr>
+          <tr><td>1900&ndash;1901</td><td>16</td><td>+0.26</td></tr>
+          <tr><td>1902</td><td>4</td><td>+0.13</td></tr>
+          <tr><td>1917&ndash;1922</td><td>58</td><td>+0.12</td></tr>
+          <tr><td>1942&ndash;1945</td><td>31</td><td>+0.18</td></tr>
+          <tr><td>1947&ndash;1950</td><td>37</td><td>+0.17</td></tr>
+          <tr><td>1970&ndash;1972</td><td>19</td><td>+0.41</td></tr>
+          <tr><td>1974&ndash;1984</td><td>126</td><td>+0.29</td></tr>
+          <tr class="highlight"><td>2023&ndash;2024</td><td>21</td><td>+0.49</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:12px; color:var(--text-faint); margin-top:-16px;">Each row is a contiguous run of months with trailing 36-month average CPI &ge;5%. 1974&ndash;1984 is the 1970s&ndash;80s stagflation era; the two WWII-adjacent episodes are the yield-pegging stretches discussed above.</p>
+
+    <p>Every single episode has a positive mean correlation &mdash; there isn't one high-inflation stretch in 152 years where stocks and bonds decoupled instead. And the most recent one isn't an outlier: the 2023&ndash;2024 reading of +0.49 is the highest in the table, but it's the same direction and same rough order of magnitude as 1970&ndash;1972 (+0.41) and the 1974&ndash;1984 stagflation era (+0.29). It's also worth noting as an external check on the methodology here: Morningstar's own research (using real, traded bond index data, not this post's synthetic reconstruction) reported stock-bond correlation moving into positive territory in 2021 and staying above 0.5 from 2022 through 2024 &mdash; which is close to the +0.49 this independent, yield-reconstructed approach finds for the same stretch.</p>
+
+    <img src="images/corr-chart-2.png" alt="Line chart of rolling 36-month stock-bond correlation from 1875 to 2026, with high-inflation episodes shaded in red, showing the correlation rising and falling repeatedly but spiking in each shaded inflation episode">
+    <figcaption>Rolling 36-month correlation, full sample. Shaded bands mark trailing-3yr average CPI &ge;5%. The 2023&ndash;24 spike sits on the same pattern as every earlier inflation episode, not apart from it.</figcaption>
+
+    <h2>Bottom line</h2>
+    <ul>
+      <li><strong>The core claim checks out.</strong> Stock-bond correlation is close to zero in low-inflation conditions and rises sharply &mdash; to roughly +0.28 to +0.30 &mdash; once trailing inflation crosses about 4%. The gap is large, consistent across different window lengths and bond-duration assumptions, and shows up in every one of the nine high-inflation episodes in 152 years, not just 2022.</li>
+      <li><strong>It isn't a straight line.</strong> The most extreme inflation readings (&ge;10%) show a smaller correlation bump than the 4&ndash;10% range, very plausibly because the two biggest &ge;10% stretches (1917&ndash;1922, 1942&ndash;1950) happened under a bond market with Fed-pegged yields &mdash; a condition that doesn't describe today's market.</li>
+      <li><strong>2023&ndash;2024 is not unusual.</strong> It's the strongest reading in the sample, but it sits on the same pattern as the 1970s stagflation era and every earlier high-inflation stretch back to the 1880s.</li>
+      <li><strong>The bond series is synthetic</strong> &mdash; reconstructed from a spliced yield series, not a traded index &mdash; and the 1,822 windows overlap heavily, so this should be read as a clear historical pattern, not a precise statistical estimate.</li>
+    </ul>
+    <p>The practical read: 60/40's diversification isn't broken in general &mdash; the unconditional, all-regime correlation really is close to zero, which is what the strategy is sold on. But it has reliably, repeatedly weakened in exactly the conditions a lot of people are worried about right now, and 152 years of data don't show a single counterexample where that didn't happen.</p>
+
+    <div class="callout">
+      <b>Reproducing this:</b> Data is Robert Shiller's dataset (Yale), mirrored as CSV by <a href="https://github.com/datasets/s-and-p-500" target="_blank" rel="noopener">datasets/s-and-p-500</a> on GitHub. The analysis is a ~150-line Node.js script &mdash; it builds the two monthly return series described above, then computes rolling 36-month correlation and rolling 36-month average inflation across the full sample. Happy to share it if people want to check the work or try different assumptions (different bond durations, window lengths, or inflation thresholds) &mdash; reply on <a href="https://x.com/OnekAlpha" target="_blank" rel="noopener">X</a>.
+    </div>
+  </article>
+
+  <footer>
+    <p>This post is part of <b>1KAlpha</b>, a transparent, publicly logged AI trading simulation using virtual funds only. Nothing here is investment advice &mdash; it's a backtest of a claim circulating in investing commentary, not a recommendation about portfolio construction. Past performance, simulated, synthetic, or real, does not indicate future results.</p>
+    <p><a href="../">&larr; Back to 1KAlpha.com</a> &nbsp;&middot;&nbsp; <a href="./">More posts</a></p>
+  </footer>
+
+</div>
+</body>
+</html>

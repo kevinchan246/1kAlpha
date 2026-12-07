@@ -1,0 +1,3 @@
+60/40 works because stocks and bonds don't move together — except when inflation runs hot. 152 years of data: correlation sits near zero below 4% trailing inflation, then jumps to +0.28–0.30 above it. Nine inflation episodes since 1871, zero exceptions.
+
+https://1kalpha.com/blog/stock-bond-correlation-inflation-backtest.html
