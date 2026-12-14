@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Does Gold Actually Hedge Inflation? A 55-Year Test · 1KAlpha</title>
+<meta name="description" content="Gold hit a record above $5,000/oz in February 2026 and then fell nearly a quarter by November even as prices kept rising. A 55-year test of the free-floating gold price against Shiller's CPI data says gold's inflation-hedge reputation rests mostly on one episode, the 1970s — and barely beats a coin flip since.">
+<link rel="canonical" href="https://1kalpha.com/blog/gold-inflation-hedge-backtest.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Does Gold Actually Hedge Inflation? A 55-Year Test">
+<meta property="og:description" content="Gold hit $5,020/oz in Feb 2026, then fell ~24% by November while CPI kept rising. 55 years of free-floating gold prices say the inflation-hedge case rests mostly on the 1970s — and barely beats a coin flip since.">
+<meta property="og:url" content="https://1kalpha.com/blog/gold-inflation-hedge-backtest.html">
+<meta property="og:image" content="https://1kalpha.com/blog/images/gold-inflation-chart-1.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@OnekAlpha">
+<meta name="twitter:title" content="Does Gold Actually Hedge Inflation? A 55-Year Test">
+<meta name="twitter:description" content="Gold hit $5,020/oz in Feb 2026, then fell ~24% by November while CPI kept rising. 55 years of free-floating gold prices say the inflation-hedge case rests mostly on the 1970s — and barely beats a coin flip since.">
+<meta name="twitter:image" content="https://1kalpha.com/blog/images/gold-inflation-chart-1.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e0f; --bg-panel:#10171a; --bg-panel-2:#141d20;
+    --border:#213032; --border-soft:#1a2528;
+    --text:#e7edee; --text-dim:#8ba0a2; --text-faint:#4e6567;
+    --amber:#ffb400; --amber-dim:#8a640e; --teal:#5eead4; --green:#34d399; --red:#f87171;
+    --mono:'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
+    --sans:'IBM Plex Sans', -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{background:var(--bg);}
+  body{
+    background:
+      radial-gradient(ellipse 1200px 600px at 15% -10%, rgba(255,180,0,0.06), transparent 60%),
+      radial-gradient(ellipse 1000px 800px at 100% 0%, rgba(94,234,212,0.05), transparent 55%),
+      var(--bg);
+    color:var(--text); font-family:var(--sans); line-height:1.6; padding-bottom:60px; min-height:100vh;
+  }
+  .wrap{max-width:800px; margin:0 auto; padding:0 24px;}
+  header.blog-head{
+    border-bottom:1px solid var(--border); padding:22px 0 20px; margin-bottom:40px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+  }
+  .brand-link{font-family:var(--mono); font-weight:700; font-size:17px; color:var(--text); text-decoration:none; letter-spacing:-0.01em;}
+  .brand-link span{color:var(--amber);}
+  .blog-nav a{font-family:var(--mono); font-size:12px; color:var(--text-dim); text-decoration:none; margin-left:18px; display:inline-flex; align-items:center; gap:5px;}
+  .blog-nav .x-icon{width:11px; height:11px; fill:currentColor;}
+  .blog-nav a:hover{color:var(--amber);}
+
+  .post-meta{font-family:var(--mono); font-size:12px; color:var(--text-faint); margin-bottom:14px; display:flex; gap:14px; flex-wrap:wrap; letter-spacing:.03em;}
+  article h1{font-size:clamp(26px,4.2vw,36px); color:var(--text); margin-bottom:20px; line-height:1.25;}
+  article h2{font-size:21px; color:var(--text); margin:40px 0 14px;}
+  article h2::before{content:''; display:inline-block; width:3px; height:14px; background:var(--amber); margin-right:10px; vertical-align:middle;}
+  article h3{font-size:16px; color:var(--text); margin:26px 0 10px;}
+  article p{font-size:15.5px; color:var(--text-dim); margin-bottom:16px;}
+  article ul, article ol{margin:0 0 16px 22px; color:var(--text-dim); font-size:15.5px;}
+  article li{margin-bottom:6px;}
+  article strong{color:var(--text);}
+  article a{color:var(--teal);}
+  article code{font-family:var(--mono); font-size:13px; background:var(--bg-panel-2); padding:1px 6px; border-radius:3px; color:var(--amber);}
+  article img{max-width:100%; display:block; margin:28px auto 6px; border:1px solid var(--border); border-radius:2px;}
+  figcaption{font-size:12px; color:var(--text-faint); text-align:center; margin-bottom:28px;}
+
+  .table-wrap{overflow-x:auto; margin:20px 0 28px;}
+  table{width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12.5px; min-width:620px;}
+  th{text-align:right; font-size:10px; letter-spacing:.05em; text-transform:uppercase; color:var(--text-faint); padding:8px 10px; border-bottom:1px solid var(--border); white-space:nowrap;}
+  th:first-child, td:first-child{text-align:left;}
+  td{text-align:right; padding:9px 10px; border-bottom:1px solid var(--border-soft); color:var(--text-dim); white-space:nowrap;}
+  td:first-child{color:var(--text); font-weight:600;}
+  tr.highlight td{color:var(--amber);}
+
+  .callout{background:var(--bg-panel); border-left:3px solid var(--amber); padding:16px 20px; margin:26px 0; font-size:14.5px; color:var(--text-dim); line-height:1.7;}
+  .callout b{color:var(--amber);}
+  .callout.warn{border-left-color:var(--red);}
+  .callout.warn b{color:var(--red);}
+
+  footer{margin-top:64px; padding-top:22px; border-top:1px solid var(--border);}
+  footer p{font-size:12px; color:var(--text-faint); line-height:1.8; max-width:800px; margin-bottom:10px;}
+  footer a{color:var(--text-dim);}
+
+  @media (max-width:640px){
+    header.blog-head{flex-direction:column; align-items:flex-start;}
+    .blog-nav a{margin-left:0; margin-right:16px;}
+  }
+</style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="2dcbaf06-d535-480a-a4a3-f571b7b1a79c"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="blog-head">
+    <a class="brand-link" href="../">1K<span>Alpha</span></a>
+    <nav class="blog-nav">
+      <a href="./">Blog</a>
+      <a href="https://x.com/OnekAlpha" target="_blank" rel="noopener"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow</a>
+    </nav>
+  </header>
+
+  <article>
+    <div class="post-meta">
+      <span>2026-12-14</span>
+      <span>·</span>
+      <span>11 min read</span>
+      <span>·</span>
+      <span>backtest</span>
+    </div>
+    <h1>Does Gold Actually Hedge Inflation? A 55-Year Test</h1>
+
+    <p>Gold closed above $5,000/oz for the first time in February 2026 — a record that landed squarely inside a year of financial-media debate over whether gold still protects against inflation at all. By November it had fallen to around $3,821/oz, down roughly a quarter from that peak, even as U.S. CPI kept climbing the whole way down. That gap between the "gold protects you from inflation" story and a chart that shows gold falling while prices rise is exactly the kind of thing worth checking against the full historical record rather than one year of it.</p>
+
+    <p>This isn't a new argument. Erb and Harvey's widely cited 2013 NBER paper, <a href="https://www.nber.org/papers/w18706" target="_blank" rel="noopener">"The Golden Dilemma,"</a> concluded that gold is an unreliable inflation hedge over any horizon an actual investor holds for. That skepticism resurfaced through 2026: Larry Swedroe's October 2026 column (in <em>Real Assets Adviser</em>, discussed secondhand here since the column itself is paywalled and wasn't read directly) cited a mid-2026 <em>Journal of Investing</em> paper by Rob Brown and Bo Wang arguing gold's popularity is more behavioral than it is a reliable inflation mitigant. Against that, gold did something spectacular during the one inflation episode most people actually have in mind when they say "gold protects you" — the 1970s. So which is it? I pulled the data and ran it myself.</p>
+
+    <p>Short version: <strong>gold's inflation-hedge reputation is mostly the story of a single eight-year window in the 1970s.</strong> Across the full 55-year record of a market-set gold price, gold protected purchasing power only slightly more often than a coin flip at every horizon under 20 years, its downside tail is severe, and — the sharpest finding — starting from <em>already-high</em> inflation has historically predicted <em>worse</em> forward real returns from gold, not better.</p>
+
+    <h2>Methodology</h2>
+    <p>Two data sources, both public-domain monthly series:</p>
+    <ul>
+      <li><strong>Gold price</strong> — a monthly USD/oz series back to 1833, sourced (per its own documentation) from Timothy Green's historical gold-price compilation for 1833&ndash;1959 and from the World Bank's Commodity Markets "Pink Sheet" from 1960 to the present, mirrored as CSV by <a href="https://github.com/datasets/gold-prices" target="_blank" rel="noopener">datasets/gold-prices</a> on GitHub.</li>
+      <li><strong>CPI and S&amp;P 500 total return</strong> — Robert Shiller's monthly dataset (price, dividends, CPI), the same source used in this blog's <a href="leverage-2x-3x-sp500-backtest.html">2x/3x leverage backtest</a> and <a href="cape-ratio-predicts-returns-backtest.html">CAPE post</a>.</li>
+    </ul>
+    <p>The two series were merged on calendar month, giving 1,871 overlapping months from January 1871 through November 2026 (the last month both sources had fully reported).</p>
+
+    <div class="callout warn">
+      <b>Why the test starts in August 1971, not 1871:</b> the U.S. dollar price of gold wasn't a market price for most of this dataset's history — it was a number set by law. It sat at $20.67/oz from 1900 to 1933 and at $35/oz from 1934 until August 1971, when Nixon closed the gold window and let the price float. Counting distinct nominal prices in the data confirms it: across the <b>1,207 months</b> from January 1871 to July 1971, the series takes only <b>48 distinct values</b> — decades at a stretch with no change at all, while CPI moved freely the entire time. A fixed price can't "hedge" anything; it isn't responding to inflation, it's responding to an act of Congress. Testing gold-vs-inflation correlation over that period would mostly be testing when the peg was reset, not whether gold tracks prices. So the hedge test below uses only the <b>664 months from August 1971 to November 2026</b> — the full free-float era, and still 55 years.
+    </div>
+
+    <h2>Finding 1 — Over the free-float era, gold barely beats a coin flip at protecting purchasing power</h2>
+    <p>For every rolling window of 1, 3, 5, 10 and 20 years starting at every month from August 1971 onward, I computed gold's real (CPI-deflated) return and compared it against the real total return of the S&amp;P 500 over the identical window, using the same monthly-reinvested-dividend methodology as the leverage post.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Horizon</th><th>Windows</th><th>Gold beats inflation</th><th>Gold median real</th><th>Gold P10 real</th><th>Gold P90 real</th><th>S&amp;P500 median real</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1yr</td><td>652</td><td>54.6%</td><td>+2.6%</td><td>&minus;17.1%</td><td>+34.9%</td><td>+9.9%</td></tr>
+          <tr><td>3yr</td><td>628</td><td>53.5%</td><td>+2.7%</td><td>&minus;29.4%</td><td>+80.3%</td><td>+28.4%</td></tr>
+          <tr><td>5yr</td><td>604</td><td>55.5%</td><td>+12.9%</td><td>&minus;33.9%</td><td>+117.2%</td><td>+50.3%</td></tr>
+          <tr><td>10yr</td><td>544</td><td>57.2%</td><td>+16.0%</td><td>&minus;45.8%</td><td>+199.2%</td><td>+136.4%</td></tr>
+          <tr class="highlight"><td>20yr</td><td>424</td><td>63.4%</td><td>+66.5%</td><td>&minus;54.3%</td><td>+301.6%</td><td>+297.0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:12px; color:var(--text-faint); margin-top:-16px;">"Gold beats inflation" = % of rolling windows where gold's cumulative real return was &ge;0, i.e. it at least preserved purchasing power. P10/P90 = 10th/90th percentile real return across all windows of that horizon. All figures free-float era (1971-08 to 2026-11) only.</p>
+
+    <p>"Gold beats inflation" only clears 60% once the horizon stretches to 20 years — and even there, the 10th-percentile outcome is a real loss of <strong>more than half</strong> your purchasing power. That's not a tail-risk footnote; in a sample of 424 twenty-year windows, roughly 1 in 10 of them ended with the gold holder down 54%+ in real terms after two decades of holding. Meanwhile the S&amp;P 500's real total return beat gold's median outcome at every single horizon tested — by a factor of roughly 4x at 10 years and roughly 4.5x at 20.</p>
+
+    <h3>The correlation is real but weak, and it isn't a short-term relationship at all</h3>
+    <p>Separately, I measured the Pearson correlation between cumulative CPI inflation and cumulative nominal gold return over overlapping windows at six frequencies:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Window</th><th>1mo</th><th>3mo</th><th>12mo</th><th>36mo</th><th>60mo</th><th>120mo</th></tr></thead>
+        <tbody><tr><td>Correlation (r)</td><td>0.15</td><td>0.18</td><td>0.39</td><td>0.49</td><td>0.53</td><td>0.40</td></tr></tbody>
+      </table>
+    </div>
+    <p>Two things stand out. First, at the frequency most people actually experience inflation news — month to month — the correlation is nearly nothing (r=0.15). Gold is not a short-term inflation tracker in any meaningful sense. Second, the relationship doesn't keep strengthening the longer you look: it peaks around the 3&ndash;5 year mark (r&asymp;0.49&ndash;0.53) and then <em>weakens</em> again at 10 years (r=0.40). That's a modest, noisy relationship on a multi-year view — not the tight linkage the "gold tracks inflation" shorthand implies.</p>
+
+    <h2>Finding 2 — Gold does worse, not better, when you'd most want it to work</h2>
+    <p>The sharper test of a hedge isn't "does it correlate with inflation on average" — it's "does it actually deliver when inflation is already running hot, which is when someone would reach for it." I sorted every month in the free-float sample into terciles by trailing 12-month CPI inflation, then measured the forward real return on gold from each starting point.</p>
+
+    <img src="images/gold-inflation-chart-2.png" alt="Bar chart showing forward 1-year real gold return of +3.4% starting from low trailing inflation, +4.3% from mid trailing inflation, and -3.5% from high trailing inflation, based on 640 overlapping monthly windows from 1971 to 2026">
+    <figcaption>Forward 1-year real gold return by starting inflation tercile, 1971&ndash;2026 (n=640 overlapping monthly windows). Starting from already-high inflation produces the worst, not the best, forward outcome.</figcaption>
+
+    <p>Months that started in the <strong>highest</strong> tercile of trailing inflation (averaging +7.2%/yr) went on to produce a <em>median real gold return of &minus;3.5%</em> over the following year — worse than either the low-inflation tercile (+3.4%) or the mid tercile (+4.3%). The same pattern shows up looking 5 years out: low-inflation starts produced a +22.6% median real return, while high-inflation starts produced +6.2% — positive, but far short of what the "buy gold, inflation is running" instinct would predict, and worse than starting from calm conditions. If gold worked the way its reputation suggests, the high-inflation bars should be the tallest. They're the only negative one.</p>
+
+    <h2>Finding 3 — the reputation is mostly one episode, and it isn't the most recent one</h2>
+    <p>Three actual inflationary episodes, measured the same way (cumulative CPI inflation vs. gold's real return vs. the S&amp;P 500's real total return, over the exact same dates):</p>
+
+    <img src="images/gold-inflation-chart-1.png" alt="Bar chart showing gold's real return of +319.6% during the 1973-81 stagflation era, -10.8% during the 2021-23 COVID inflation surge, and -22.6% during the 2026 year-to-date selloff">
+    <figcaption>Gold's cumulative real (CPI-adjusted) return across three inflation episodes. The 1970s made gold's reputation; the two most recent episodes did the opposite.</figcaption>
+
+    <ul>
+      <li><strong>1973&ndash;1981 stagflation</strong> (CPI +104% over the period): gold's real return was <strong>+319.6%</strong> — spectacular, and a period when the S&amp;P 500's real total return was <em>negative</em> (&minus;21.6%). This is almost certainly the episode doing most of the work behind "gold hedges inflation" as a piece of received wisdom, because it's the one case where gold didn't just keep up, it dramatically outran both inflation and stocks at the same time.</li>
+      <li><strong>2021&ndash;2023 post-COVID inflation surge</strong> (CPI +16.6%): gold's nominal return was a muted +4.1%, which after inflation is a real return of <strong>&minus;10.8%</strong>. The S&amp;P 500's real total return over the identical window was positive (+1.8%). The most recent genuine inflation scare in the data is a case where gold failed to protect purchasing power and stocks, barely, did.</li>
+      <li><strong>2026 year-to-date</strong> (CPI +3.9% through November): gold's real return was <strong>&minus;22.6%</strong>, driven by the fall from its February record. This is the episode behind this year's "is gold still a hedge" news cycle, and the data backs the skeptical framing those articles took: gold fell by double digits while inflation, though modest, was still positive the entire time.</li>
+    </ul>
+
+    <p>None of this means gold "doesn't work" as an asset — it means the single episode that anchors gold's reputation as an inflation hedge happened more than 45 years ago, and the two most recent tests of the same idea went the other way.</p>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li><strong>The gold series' pre-1960 monthly resolution is coarser than it looks.</strong> Per its own documentation, the 1833&ndash;1959 portion repeats the annual average price across all 12 months of each year — it isn't true monthly data. This doesn't affect the hedge test above, which starts in 1971, but it does mean the "48 distinct prices across 1,207 months" figure understates how coarse the pre-1960 portion specifically is, on top of the price genuinely being legally fixed for most of it.</li>
+      <li><strong>No cost of carry.</strong> This backtest treats gold as a frictionless, free-to-hold asset. Real ownership — storage, insurance, a bullion dealer's spread, or an ETF's expense ratio — and gold's lack of any yield would all reduce the real returns shown here, meaning the numbers above are if anything generous to gold.</li>
+      <li><strong>Monthly data, overlapping windows.</strong> A month-end price can't see intra-month volatility, and because the rolling windows overlap (every window shares most of its months with its neighbors), they are not independent observations — the correlation and percentile figures carry more apparent precision than the underlying sample actually supports.</li>
+      <li><strong>CPI itself isn't a fixed yardstick.</strong> The Bureau of Labor Statistics has changed how it calculates CPI multiple times across this 55-year sample (hedonic adjustments, substitution effects, geometric weighting). The series used here is Shiller's standard CPI history, consistent with this blog's other posts, but "inflation" over five decades is not one unchanging measurement.</li>
+      <li><strong>This is a USD / U.S. CPI test only.</strong> A gold holder pricing in a currency that depreciated faster than the dollar, or living through a different country's inflation history, would get a different answer — this backtest doesn't generalize across currencies.</li>
+      <li><strong>The "high inflation" tercile is really one and a half episodes, not a large independent sample.</strong> 640 overlapping monthly windows sounds like a lot, but the genuinely distinct high-inflation stretches in 55 years of U.S. history are essentially the late-1970s/early-1980s and 2021&ndash;2023. The regime finding in Finding 2 is a real pattern in the data, but it rests on few independent macro episodes, not hundreds of unrelated ones.</li>
+    </ul>
+
+    <h2>Bottom line</h2>
+    <ul>
+      <li><strong>Gold's inflation-hedge reputation is disproportionately a 1970s story.</strong> That episode was real and dramatic, but it's one data point at the scale that matters (distinct macro regimes), not a repeatable pattern.</li>
+      <li><strong>Over the full free-float era, gold protects purchasing power only slightly more often than chance</strong> at any horizon under 20 years, and even at 20 years the worst-decile outcome is a real loss of over half your money.</li>
+      <li><strong>The timing is backwards from what the popular case implies</strong> — forward real gold returns have historically been <em>worse</em>, not better, starting from already-elevated inflation.</li>
+      <li><strong>This isn't a case for or against holding any gold</strong> — it's a case against treating it as a reliable, mechanical inflation hedge. Assets explicitly designed to track CPI (TIPS, by construction) exist for a reason.</li>
+    </ul>
+
+    <div class="callout">
+      <b>Reproducing this:</b> Gold price data is the public-domain <a href="https://github.com/datasets/gold-prices" target="_blank" rel="noopener">datasets/gold-prices</a> monthly series (Timothy Green compilation pre-1960, World Bank Pink Sheet from 1960). CPI and S&amp;P 500 total return data is Robert Shiller's dataset, mirrored by <a href="https://github.com/datasets/s-and-p-500" target="_blank" rel="noopener">datasets/s-and-p-500</a>. The analysis is a ~200-line Node.js script merging the two series by month and running the rolling-window, correlation, and regime tests described above. Happy to share it if people want to check the work or extend it (different inflation measures, different gold-ownership cost assumptions, non-USD currencies) — reply on <a href="https://x.com/OnekAlpha" target="_blank" rel="noopener">X</a>.
+    </div>
+  </article>
+
+  <footer>
+    <p>This post is part of <b>1KAlpha</b>, a transparent, publicly logged AI trading simulation using virtual funds only. Nothing here is investment advice — it's a backtest of a publicly debated claim, not a recommendation to buy, sell, or avoid gold. Past performance, simulated or real, does not indicate future results.</p>
+    <p><a href="../">&larr; Back to 1KAlpha.com</a> &nbsp;&middot;&nbsp; <a href="./">More posts</a></p>
+  </footer>
+
+</div>
+</body>
+</html>
