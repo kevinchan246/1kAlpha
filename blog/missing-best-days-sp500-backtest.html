@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Does Missing the Market's Best Days Really Wreck Your Returns? A 30-Year Test · 1KAlpha</title>
+<meta name="description" content="The 'missing the 10 best days cuts your return in half' statistic is real. It's also missing its other half: the best and worst days cluster together, and a 30-year test shows why that changes what the number actually means.">
+<link rel="canonical" href="https://1kalpha.com/blog/missing-best-days-sp500-backtest.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Does Missing the Market's Best Days Really Wreck Your Returns? A 30-Year Test">
+<meta property="og:description" content="The 'missing the 10 best days' statistic is real, but it quietly assumes you'd still catch every crash-day rebound. 30 years of data say the best and worst days sit right next to each other.">
+<meta property="og:url" content="https://1kalpha.com/blog/missing-best-days-sp500-backtest.html">
+<meta property="og:image" content="https://1kalpha.com/blog/images/best-days-chart-1.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@OnekAlpha">
+<meta name="twitter:title" content="Does Missing the Market's Best Days Really Wreck Your Returns? A 30-Year Test">
+<meta name="twitter:description" content="The 'missing the 10 best days' statistic is real, but it quietly assumes you'd still catch every crash-day rebound. 30 years of data say the best and worst days sit right next to each other.">
+<meta name="twitter:image" content="https://1kalpha.com/blog/images/best-days-chart-1.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e0f; --bg-panel:#10171a; --bg-panel-2:#141d20;
+    --border:#213032; --border-soft:#1a2528;
+    --text:#e7edee; --text-dim:#8ba0a2; --text-faint:#4e6567;
+    --amber:#ffb400; --amber-dim:#8a640e; --teal:#5eead4; --green:#34d399; --red:#f87171;
+    --mono:'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
+    --sans:'IBM Plex Sans', -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{background:var(--bg);}
+  body{
+    background:
+      radial-gradient(ellipse 1200px 600px at 15% -10%, rgba(255,180,0,0.06), transparent 60%),
+      radial-gradient(ellipse 1000px 800px at 100% 0%, rgba(94,234,212,0.05), transparent 55%),
+      var(--bg);
+    color:var(--text); font-family:var(--sans); line-height:1.6; padding-bottom:60px; min-height:100vh;
+  }
+  .wrap{max-width:800px; margin:0 auto; padding:0 24px;}
+  header.blog-head{
+    border-bottom:1px solid var(--border); padding:22px 0 20px; margin-bottom:40px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+  }
+  .brand-link{font-family:var(--mono); font-weight:700; font-size:17px; color:var(--text); text-decoration:none; letter-spacing:-0.01em;}
+  .brand-link span{color:var(--amber);}
+  .blog-nav a{font-family:var(--mono); font-size:12px; color:var(--text-dim); text-decoration:none; margin-left:18px; display:inline-flex; align-items:center; gap:5px;}
+  .blog-nav .x-icon{width:11px; height:11px; fill:currentColor;}
+  .blog-nav a:hover{color:var(--amber);}
+
+  .post-meta{font-family:var(--mono); font-size:12px; color:var(--text-faint); margin-bottom:14px; display:flex; gap:14px; flex-wrap:wrap; letter-spacing:.03em;}
+  article h1{font-size:clamp(26px,4.2vw,36px); color:var(--text); margin-bottom:20px; line-height:1.25;}
+  article h2{font-size:21px; color:var(--text); margin:40px 0 14px;}
+  article h2::before{content:''; display:inline-block; width:3px; height:14px; background:var(--amber); margin-right:10px; vertical-align:middle;}
+  article h3{font-size:16px; color:var(--text); margin:26px 0 10px;}
+  article p{font-size:15.5px; color:var(--text-dim); margin-bottom:16px;}
+  article ul, article ol{margin:0 0 16px 22px; color:var(--text-dim); font-size:15.5px;}
+  article li{margin-bottom:6px;}
+  article strong{color:var(--text);}
+  article a{color:var(--teal);}
+  article code{font-family:var(--mono); font-size:13px; background:var(--bg-panel-2); padding:1px 6px; border-radius:3px; color:var(--amber);}
+  article img{max-width:100%; display:block; margin:28px auto 6px; border:1px solid var(--border); border-radius:2px;}
+  figcaption{font-size:12px; color:var(--text-faint); text-align:center; margin-bottom:28px;}
+
+  .table-wrap{overflow-x:auto; margin:20px 0 28px;}
+  table{width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12.5px; min-width:620px;}
+  th{text-align:right; font-size:10px; letter-spacing:.05em; text-transform:uppercase; color:var(--text-faint); padding:8px 10px; border-bottom:1px solid var(--border); white-space:nowrap;}
+  th:first-child, td:first-child{text-align:left;}
+  td{text-align:right; padding:9px 10px; border-bottom:1px solid var(--border-soft); color:var(--text-dim); white-space:nowrap;}
+  td:first-child{color:var(--text); font-weight:600;}
+  tr.highlight td{color:var(--amber);}
+
+  .callout{background:var(--bg-panel); border-left:3px solid var(--amber); padding:16px 20px; margin:26px 0; font-size:14.5px; color:var(--text-dim); line-height:1.7;}
+  .callout b{color:var(--amber);}
+  .callout.warn{border-left-color:var(--red);}
+  .callout.warn b{color:var(--red);}
+
+  footer{margin-top:64px; padding-top:22px; border-top:1px solid var(--border);}
+  footer p{font-size:12px; color:var(--text-faint); line-height:1.8; max-width:800px; margin-bottom:10px;}
+  footer a{color:var(--text-dim);}
+
+  @media (max-width:640px){
+    header.blog-head{flex-direction:column; align-items:flex-start;}
+    .blog-nav a{margin-left:0; margin-right:16px;}
+  }
+</style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="2dcbaf06-d535-480a-a4a3-f571b7b1a79c"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="blog-head">
+    <a class="brand-link" href="../">1K<span>Alpha</span></a>
+    <nav class="blog-nav">
+      <a href="./">Blog</a>
+      <a href="https://x.com/OnekAlpha" target="_blank" rel="noopener"><svg class="x-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Follow</a>
+    </nav>
+  </header>
+
+  <article>
+    <div class="post-meta">
+      <span>2026-12-21</span>
+      <span>·</span>
+      <span>9 min read</span>
+      <span>·</span>
+      <span>backtest</span>
+    </div>
+    <h1>Does Missing the Market's Best Days Really Wreck Your Returns? A 30-Year Test</h1>
+
+    <p>"If you missed the 10 best days in the market over the last 30 years, your return would be cut by more than a third." Some version of this statistic is everywhere in financial media and investing discourse — it's the standard case for staying fully invested, and it shows up constantly whenever markets get volatile and the temptation to "step aside for a while" gets stronger. The number itself isn't fabricated. Multiple asset managers publish real versions of it. But the number is usually presented alone, and alone it implies something very specific: that a jumpy investor would dodge the market's worst days while still catching all its best ones. That's the part worth checking against actual data, because it's doing almost all the persuasive work.</p>
+
+    <p>Short version: <strong>the headline statistic is real, but it's exactly half the story.</strong> The S&amp;P 500's best and worst days don't happen on unrelated schedules — they happen right next to each other, overwhelmingly inside the same few weeks of market panic. Missing the 10 best days alone is a meaningfully worse outcome than buy-and-hold. Missing the 10 best <em>and</em> the 10 worst — which is closer to what actually happens to an investor who gets spooked out during a crash — comes out almost exactly where buy-and-hold does.</p>
+
+    <h2>Methodology</h2>
+    <p>I used a daily U.S. large-cap total-return series assembled by <a href="https://github.com/SteelCerberus/us-market-data" target="_blank" rel="noopener">SteelCerberus/us-market-data</a> on GitHub: S&amp;P 500 price data (sourced from Yahoo Finance's ^GSPC) with dividends added back in from Shiller's data, spliced in June 2023 into the SPY ETF's own total-return series (adjusted for SPY's expense ratio) to stay current. That splice point is inside my analysis windows, so this is a composite rather than a single unbroken S&amp;P 500 feed — flagged more in the limitations section below. The data runs from 1885 through December 19, 2025; I used the most recent 10, 15, 20, 25, and 30 years of it, 2,515 to 7,550 trading days per window.</p>
+    <p>For each window: compute the full buy-and-hold annualized return, then rebuild it three more ways — zeroing out the return on the 10 best days, zeroing out the 10 worst days, and zeroing out both sets of 10 at once — compounding daily and annualizing over the same window. "Zeroing out a day" means an investor who was out of the market (in cash, earning nothing) on exactly that day and fully invested on every other day in the window — the standard construction behind this statistic everywhere it's published, including this post's own versions below.</p>
+
+    <div class="callout warn">
+      <b>Important limitation:</b> no real strategy can target specific calendar days in advance — this is a backward-looking decomposition, not a tradeable rule, and nobody can know on March 12 that March 13 will be one of the ten best days of the decade. The point of this post isn't that dodging bad days is achievable. It's that the "miss only the best days" framing implicitly assumes an investor who is somehow both scared out of the market during crashes and still present for the rebounds inside them — and the data below says that's not how it actually clusters.
+    </div>
+
+    <h2>The headline number, reproduced</h2>
+    <p>Across every horizon tested, missing the 10 best days in isolation is a real, substantial drag — and missing the 10 worst days in isolation is a real, substantial boost, consistently the larger of the two effects:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Window</th><th>Buy &amp; hold</th><th>Miss best 10</th><th>Miss worst 10</th><th>Miss both 10+10</th><th>Best within 21d of worst*</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>10yr</td><td>14.94%</td><td>7.82%</td><td>22.83%</td><td>15.21%</td><td>80%</td></tr>
+          <tr><td>15yr</td><td>14.04%</td><td>9.26%</td><td>19.38%</td><td>14.38%</td><td>80%</td></tr>
+          <tr><td>20yr</td><td>10.86%</td><td>6.33%</td><td>15.74%</td><td>11.00%</td><td>80%</td></tr>
+          <tr><td>25yr</td><td>8.81%</td><td>5.23%</td><td>12.62%</td><td>8.92%</td><td>80%</td></tr>
+          <tr class="highlight"><td>30yr</td><td>10.27%</td><td>7.24%</td><td>13.53%</td><td>10.41%</td><td>80%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:12px; color:var(--text-faint); margin-top:-16px;">All figures annualized, dividends reinvested. *Share of that window's 10 best days that fall within 21 trading days (about one calendar month) of one of that window's 10 worst days.</p>
+
+    <p>Every number in the "miss best 10" column is a real, large haircut on buy-and-hold — in line with the kind of figure that circulates publicly (a Wells Fargo Investment Institute figure for the 30 years through June 2025, for instance, put full-period and miss-best-10 returns at 8.45% and 5.56% — different window, different exact data, same shape and same rough 3-point gap we find here). That part of the popular claim holds up fine. What's missing from how it's usually told is the next column.</p>
+
+    <img src="images/best-days-chart-1.png" alt="Bar chart of 30-year annualized S&amp;P 500 total return under four scenarios: buy and hold at 10.27%, missing the 10 best days at 7.24%, missing the 10 worst days at 13.53%, and missing both the 10 best and 10 worst at 10.41%">
+    <figcaption>30-year window ending 2025-12-19. Missing only the best days looks like a disaster; missing both the best and worst days nets out almost exactly where buy-and-hold already was.</figcaption>
+
+    <h2>Why "miss both" lands so close to buy-and-hold</h2>
+    <p>The reason isn't coincidence — it's that the best and worst days are, overwhelmingly, the same handful of weeks. Across every single horizon tested, <strong>80% of that window's 10 best days sit within 21 trading days (about a calendar month) of one of that window's 10 worst days.</strong> That number doesn't drift with the window length — it comes out to exactly 80% whether the lookback is 10 years or 30. High-volatility regimes produce enormous moves in both directions at once — that's close to the definition of a volatility regime — so a crash period doesn't give you a clean worst day and then go quiet. It gives you a cluster of the most violent trading days the market has, up and down alike, packed into the same few weeks.</p>
+
+    <p>The 30-year sample's specific dates make this concrete rather than statistical. The single worst day in the window, <strong>March 16, 2020</strong> (S&amp;P 500 total return −10.94% in this dataset, as markets priced in the COVID-19 shutdown), sits one trading day after <strong>March 13, 2020</strong> (+8.55%, on the Friday the national emergency was declared and the Fed's intentions became clearer) — one of the window's 10 best days, immediately preceding one of its 10 worst. Six trading days after the March 16 low, <strong>March 24, 2020</strong> (+9.06%) is also in the top 10. Going back to 2008: <strong>October 13</strong> (+14.52%, the single best day in the sample) sits two trading days before <strong>October 15</strong> (−9.84%, one of the ten worst), which is itself three days before <strong>October 20</strong> (+6.01%) and eleven trading days before <strong>October 28</strong> (+11.69%) — four of the window's twenty most extreme days, all inside the same three-week stretch. A real investor who got out after October 15's crash and stayed out through the month would have missed both October 20 and October 28's rebounds, not just avoided the damage.</p>
+
+    <p>Not every pair is this tight — the window's single best day in April 2025 (+10.50%, the day a 90-day tariff pause was announced) has no worst-10 day anywhere near it, and 2009-03-23's rebound (+7.18%) sits 76 trading days after its nearest worst-10 neighbor. The clustering is a strong tendency across every horizon tested, not a universal law applying to every day individually — which is exactly why "miss both" doesn't land at <em>precisely</em> the buy-and-hold number in the table above, only very close to it.</p>
+
+    <img src="images/best-days-chart-2.png" alt="Line chart showing annualized return across 10, 15, 20, 25, and 30 year windows for three scenarios: buy and hold, missing both the 10 best and 10 worst days, and missing only the 10 best days. The buy-and-hold and miss-both lines track closely together at every horizon while the miss-best-only line sits several points lower throughout">
+    <figcaption>At every horizon tested, "miss both" (amber) tracks buy-and-hold (teal dashed) almost exactly. "Miss best only" (red) is a consistent several-point gap below both — the entire effect comes from the asymmetric framing, not from actually avoiding only good days.</figcaption>
+
+    <h2>What this does and doesn't say</h2>
+    <p>This is not an argument that market timing works, or that there's a way to identify and sidestep bad days while keeping the good ones — the whole point of the clustering result is closer to the opposite: the two are tangled together badly enough that any real decision to exit tends to catch both kinds of day, or neither. It's also not a claim that fear-driven exits are harmless; an investor who sells and then sits out for months, rather than just the worst few weeks, is in a different and worse position than either scenario modeled here. What the data does support is narrower: the specific statistic — "you'd have missed only the best days" — describes a hypothetical nobody actually lives through, and the realistic version of getting spooked during a crash is far less costly than the popular framing implies, because panic tends to make you miss the recovery days sitting right next to the crash days, not just the crash itself.</p>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li><strong>Composite data source.</strong> The feed splices Yahoo's ^GSPC price index (with Shiller dividends added back) through June 2023, then SPY's own total return afterward. The 10, 15, 20, and 25-year windows all cross that splice; the 30-year window spends most of its length on the pre-splice segment. The two segments are both legitimate S&amp;P 500 total-return proxies and the splice point isn't near any of the extreme days discussed above, but this isn't a single unbroken feed from one vendor.</li>
+      <li><strong>Hindsight construction, not a tradeable rule.</strong> "Zeroing out a day" assumes perfect knowledge of which days to avoid, which is the opposite of how any real decision gets made. This method is a lens for evaluating the popular statistic's framing, not a backtested strategy.</li>
+      <li><strong>Earning nothing while "out," not earning cash yields.</strong> A real investor sitting out in cash over this period would have earned a risk-free rate on those days, which would modestly narrow every gap in the table — in the other scenarios' favor as well as this one, so it shouldn't change which column looks best relative to the others.</li>
+      <li><strong>21 trading days is one reasonable clustering window, not the only one.</strong> A tighter or looser cutoff changes the exact percentage; it doesn't change which days show up tight against each other in the dated examples above.</li>
+    </ul>
+
+    <div class="callout">
+      <b>Reproducing this:</b> Data is the <a href="https://github.com/SteelCerberus/us-market-data" target="_blank" rel="noopener">SteelCerberus/us-market-data</a> composite daily series (documented splice methodology in its README). The analysis is a ~100-line Node.js script — sort daily returns per window, zero out the top/bottom N, recompound, annualize, then measure trading-day distance between each window's best-10 and worst-10 sets. Happy to share it if people want to check the work or try other N / window combinations — reply on <a href="https://x.com/OnekAlpha" target="_blank" rel="noopener">X</a>.
+    </div>
+  </article>
+
+  <footer>
+    <p>This post is part of <b>1KAlpha</b>, a transparent, publicly logged AI trading simulation using virtual funds only. Nothing here is investment advice — it's a backtest of a widely circulated claim, not a recommendation about when to be in or out of the market. Past performance, simulated or real, does not indicate future results.</p>
+    <p><a href="../">← Back to 1KAlpha.com</a> &nbsp;·&nbsp; <a href="./">More posts</a></p>
+  </footer>
+
+</div>
+</body>
+</html>
