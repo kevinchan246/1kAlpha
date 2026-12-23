@@ -1,1 +1,0 @@
-Anthropic published lattice-cryptography research today, framed by some as a fresh "quantum threat to $BTC." It isn't -- the attack hits NIST's post-quantum standards, not Bitcoin's own ECDSA signatures. Doesn't clear our $61K re-entry bar either way.
